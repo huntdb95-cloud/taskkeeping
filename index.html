@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task Dashboard</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1b33;
+      --panel2:#0c172c;
+      --text:#eaf1ff;
+      --muted:#9fb0d0;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+
+      --red:#ff4d4d;
+      --orange:#ff9f43;
+      --yellow:#ffd64a;
+      --green:#27d17c;
+      --blue:#67a2ff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(68,131,255,.28), transparent 55%),
+                  radial-gradient(900px 500px at 110% 10%, rgba(39,209,124,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 48px}
+    header{
+      display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.2px}
+    .sub{color:var(--muted);margin:6px 0 0;font-size:13px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .tabs{
+      display:flex;
+      gap:8px;
+      padding:10px;
+      background: rgba(255,255,255,.02);
+      border-bottom:1px solid var(--line);
+      flex-wrap:wrap;
+    }
+    .tab{
+      appearance:none;border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      padding:10px 12px;border-radius:12px;
+      font-weight:700;font-size:13px;
+      cursor:pointer;
+      transition:.15s;
+    }
+    .tab[aria-selected="true"]{
+      background: rgba(68,131,255,.18);
+      border-color: rgba(68,131,255,.45);
+    }
+
+    .toolbar{
+      display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.01);
+    }
+    .tool-left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .tool-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .search{
+      min-width:280px;
+      border:1px solid var(--line);
+      background: rgba(10,16,30,.65);
+      color: var(--text);
+      padding:10px 12px;border-radius:12px;
+      outline:none;
+      font-weight:650;
+    }
+    .toggle{
+      display:flex;gap:8px;align-items:center;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      padding:9px 10px;border-radius:12px;
+      font-weight:800;font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .toggle input{accent-color: var(--blue); cursor:pointer;}
+    .btn{
+      appearance:none;border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      padding:9px 10px;border-radius:12px;
+      font-weight:800;font-size:12px;
+      cursor:pointer;
+      transition:.15s;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn.danger{border-color:rgba(255,77,77,.5);background:rgba(255,77,77,.08)}
+    .btn.primary{border-color:rgba(103,162,255,.55);background:rgba(103,162,255,.10)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      padding:14px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+      .search{min-width: 100%;}
+    }
+    .panel{
+      background: rgba(0,0,0,.08);
+      border:1px solid var(--line);
+      border-radius:16px;
+      overflow:hidden;
+    }
+    .panel-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+    .panel-title{font-weight:800;font-size:13px;letter-spacing:.3px}
+    .panel-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    form{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+      padding:12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.01);
+    }
+    input[type="text"], input[type="date"]{
+      flex:1;
+      min-width:220px;
+      border:1px solid var(--line);
+      background: rgba(10,16,30,.65);
+      color: var(--text);
+      padding:11px 12px;border-radius:12px;
+      outline:none;
+      font-weight:650;
+    }
+    input[type="date"]{min-width:180px;flex:0}
+    .hint{color:var(--muted);font-size:12px;margin:0;padding:10px 12px;border-top:1px solid var(--line)}
+    .list{padding:10px 10px 12px}
+    .empty{color:var(--muted);font-size:13px;padding:10px 6px}
+
+    .item{
+      display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      margin:8px 0;
+    }
+    .item-left{display:flex;gap:10px;align-items:flex-start;min-width:0}
+    .check{
+      width:18px;height:18px;margin-top:2px;
+      accent-color: #67a2ff;
+      cursor:pointer;
+    }
+
+    .textwrap{min-width:0}
+    .text{
+      font-weight:750;
+      line-height:1.25;
+      word-break: break-word;
+      cursor: text;
+    }
+    .text.editing{display:none}
+    .edit-input{
+      display:none;
+      width: min(640px, 68vw);
+      max-width:100%;
+      border:1px solid rgba(103,162,255,.45);
+      background: rgba(10,16,30,.75);
+      color: var(--text);
+      padding:10px 10px;border-radius:12px;
+      outline:none;
+      font-weight:750;
+    }
+    .edit-input.editing{display:block}
+    .edit-actions{
+      display:none;
+      gap:8px;
+      margin-top:8px;
+    }
+    .edit-actions.editing{display:flex}
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+      font-weight:600;
+    }
+    .item-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+    .pill{
+      font-size:11px;
+      font-weight:900;
+      border-radius:999px;
+      padding:6px 9px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+    .pill.red{border-color: rgba(255,77,77,.55); background: rgba(255,77,77,.12)}
+    .pill.orange{border-color: rgba(255,159,67,.55); background: rgba(255,159,67,.12)}
+    .pill.yellow{border-color: rgba(255,214,74,.55); background: rgba(255,214,74,.12)}
+    .pill.green{border-color: rgba(39,209,124,.55); background: rgba(39,209,124,.12)}
+
+    .iconbtn{
+      appearance:none;border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      padding:8px 10px;border-radius:12px;
+      cursor:pointer;font-weight:900;font-size:12px;
+    }
+    .iconbtn:hover{transform:translateY(-1px)}
+    .section-group{
+      margin:10px 0 14px;
+      border:1px dashed rgba(255,255,255,.14);
+      border-radius:16px;
+      padding:10px;
+      background: rgba(255,255,255,.01);
+    }
+    .group-title{
+      font-size:12px;
+      color: var(--muted);
+      font-weight:900;
+      letter-spacing:.35px;
+      margin:0 0 8px;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .badge{
+      font-size:11px;font-weight:900;
+      border:1px solid var(--line);
+      border-radius:999px;padding:4px 8px;
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+    }
+
+    .content{display:none}
+    .content.active{display:block}
+
+    /* small toast */
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,16,30,.92);
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+      z-index: 999;
+    }
+    .toast.show{opacity: 1;}
+    .sr-only{
+      position:absolute!important;
+      width:1px;height:1px;
+      padding:0;margin:-1px;
+      overflow:hidden;clip:rect(0,0,0,0);
+      white-space:nowrap;border:0;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Task Keeping Dashboard</h1>
+      <p class="sub">Daily tasks + future tasks, with search/filter, inline edit, overdue toggle, and export/import (keeps last 7 days).</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Task tabs">
+      <button class="tab" id="tab-daily" role="tab" aria-selected="true" aria-controls="daily">Daily</button>
+      <button class="tab" id="tab-future" role="tab" aria-selected="false" aria-controls="future">Future</button>
+
+      <div style="flex:1"></div>
+
+      <button class="btn primary" id="exportBtn" type="button">Export JSON</button>
+      <label class="btn" for="importFile" style="cursor:pointer">Import JSON</label>
+      <input class="sr-only" id="importFile" type="file" accept="application/json" />
+    </div>
+
+    <div class="toolbar">
+      <div class="tool-left">
+        <input id="searchBox" class="search" type="text" placeholder="Search tasks (daily, completed, future)..." />
+        <label class="toggle" title="Only show overdue future tasks">
+          <input id="overdueOnly" type="checkbox" />
+          Overdue only (Future)
+        </label>
+      </div>
+      <div class="tool-right">
+        <button class="btn" id="resetSearch" type="button">Reset</button>
+      </div>
+    </div>
+
+    <!-- DAILY -->
+    <section id="daily" class="content active" role="tabpanel" aria-labelledby="tab-daily">
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">TODAY’S TASKS</div>
+            <div class="panel-actions">
+              <button class="btn danger" id="clearDaily" type="button">Clear all daily</button>
+            </div>
+          </div>
+          <form id="dailyForm">
+            <input id="dailyText" type="text" placeholder="Add a daily task (e.g., Call client, Send invoice…)" maxlength="200" required />
+            <button class="btn" type="submit">Add</button>
+          </form>
+          <div class="list" id="dailyList"></div>
+          <p class="hint">Tip: click a task’s text to edit. Checking a task moves it into Completed (grouped by date completed).</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">COMPLETED (LAST 7 DAYS)</div>
+            <div class="panel-actions">
+              <button class="btn danger" id="clearCompleted" type="button">Clear completed</button>
+            </div>
+          </div>
+          <div class="list" id="completedList"></div>
+          <p class="hint">Auto-deletes anything completed more than 7 days ago.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUTURE -->
+    <section id="future" class="content" role="tabpanel" aria-labelledby="tab-future">
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">ADD FUTURE TASK</div>
+            <div class="panel-actions">
+              <button class="btn danger" id="clearFuture" type="button">Clear all future</button>
+            </div>
+          </div>
+          <form id="futureForm">
+            <input id="futureText" type="text" placeholder="Add a future task (e.g., Renew policy, Prep deck…)" maxlength="200" required />
+            <input id="futureDate" type="date" required />
+            <button class="btn" type="submit">Add</button>
+          </form>
+          <p class="hint">
+            Colors by due date: <span style="color:var(--red);font-weight:900">red</span> ≤ 1 day,
+            <span style="color:var(--orange);font-weight:900">orange</span> ≤ 3 days,
+            <span style="color:var(--yellow);font-weight:900">yellow</span> ≤ 5 days,
+            <span style="color:var(--green);font-weight:900">green</span> > 5 days.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">FUTURE TASKS (LAST 7 DAYS STORED)</div>
+          </div>
+          <div class="list" id="futureList"></div>
+          <p class="hint">Auto-deletes future tasks older than 7 days from their creation date. Toggle “Overdue only” above to filter.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "taskDashboard.v2";
+
+  // --------- helpers ----------
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const todayLocal = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+  const isoDateLocal = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const parseISODateLocal = (s) => {
+    const [y,m,dd] = s.split("-").map(Number);
+    const d = new Date(y, m-1, dd);
+    d.setHours(0,0,0,0);
+    return d;
+  };
+  const daysBetween = (a, b) => Math.floor((b.getTime() - a.getTime()) / (1000*60*60*24));
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+  const norm = (s) => (s ?? "").toString().trim().toLowerCase();
+
+  // --------- toast ----------
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+  }
+
+  // --------- state ----------
+  const state = load() ?? { daily: [], completed: [], future: [] };
+
+  // --------- DOM ----------
+  const tabDaily = document.getElementById("tab-daily");
+  const tabFuture = document.getElementById("tab-future");
+  const panelDaily = document.getElementById("daily");
+  const panelFuture = document.getElementById("future");
+
+  const dailyForm = document.getElementById("dailyForm");
+  const dailyText = document.getElementById("dailyText");
+  const dailyList = document.getElementById("dailyList");
+
+  const completedList = document.getElementById("completedList");
+
+  const futureForm = document.getElementById("futureForm");
+  const futureText = document.getElementById("futureText");
+  const futureDate = document.getElementById("futureDate");
+  const futureList = document.getElementById("futureList");
+
+  const searchBox = document.getElementById("searchBox");
+  const overdueOnly = document.getElementById("overdueOnly");
+  const resetSearch = document.getElementById("resetSearch");
+
+  const exportBtn = document.getElementById("exportBtn");
+  const importFile = document.getElementById("importFile");
+
+  // default due date to today
+  futureDate.value = isoDateLocal(todayLocal());
+
+  // --------- tabs ----------
+  function setTab(which){
+    const dailyOn = which === "daily";
+    tabDaily.setAttribute("aria-selected", String(dailyOn));
+    tabFuture.setAttribute("aria-selected", String(!dailyOn));
+    panelDaily.classList.toggle("active", dailyOn);
+    panelFuture.classList.toggle("active", !dailyOn);
+  }
+  tabDaily.addEventListener("click", () => setTab("daily"));
+  tabFuture.addEventListener("click", () => setTab("future"));
+
+  // --------- buttons ----------
+  document.getElementById("clearDaily").addEventListener("click", () => {
+    state.daily = [];
+    save(); render();
+    toast("Cleared daily tasks");
+  });
+  document.getElementById("clearCompleted").addEventListener("click", () => {
+    state.completed = [];
+    save(); render();
+    toast("Cleared completed tasks");
+  });
+  document.getElementById("clearFuture").addEventListener("click", () => {
+    state.future = [];
+    save(); render();
+    toast("Cleared future tasks");
+  });
+
+  resetSearch.addEventListener("click", () => {
+    searchBox.value = "";
+    overdueOnly.checked = false;
+    render();
+    toast("Filters reset");
+  });
+
+  searchBox.addEventListener("input", () => render());
+  overdueOnly.addEventListener("change", () => render());
+
+  // --------- forms ----------
+  dailyForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = dailyText.value.trim();
+    if(!text) return;
+    state.daily.unshift({ id: uid(), text, createdAt: new Date().toISOString() });
+    dailyText.value = "";
+    cleanup(); save(); render();
+  });
+
+  futureForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = futureText.value.trim();
+    const due = futureDate.value;
+    if(!text || !due) return;
+    state.future.unshift({ id: uid(), text, dueDate: due, createdAt: new Date().toISOString() });
+    futureText.value = "";
+    cleanup(); save(); render();
+  });
+
+  // --------- export / import ----------
+  exportBtn.addEventListener("click", () => {
+    cleanup();
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      version: 2,
+      data: state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `task-dashboard-${isoDateLocal(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("Exported JSON");
+  });
+
+  importFile.addEventListener("change", async () => {
+    const file = importFile.files?.[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      // Accept either {data:{daily...}} or direct {daily...}
+      const incoming = parsed?.data ?? parsed;
+
+      if(!incoming || !Array.isArray(incoming.daily) || !Array.isArray(incoming.completed) || !Array.isArray(incoming.future)){
+        toast("Import failed: invalid file");
+        importFile.value = "";
+        return;
+      }
+
+      // merge & de-duplicate by id (prefer imported latest)
+      const mergeById = (a, b) => {
+        const m = new Map();
+        for(const item of a) m.set(item.id, item);
+        for(const item of b) m.set(item.id, item);
+        return [...m.values()];
+      };
+
+      state.daily = mergeById(state.daily, incoming.daily);
+      state.completed = mergeById(state.completed, incoming.completed);
+      state.future = mergeById(state.future, incoming.future);
+
+      cleanup(); save(); render();
+      toast("Imported JSON");
+    }catch{
+      toast("Import failed: invalid JSON");
+    }finally{
+      importFile.value = "";
+    }
+  });
+
+  // --------- cleanup: keep last 7 days ----------
+  function cleanup(){
+    const now = new Date();
+    const cutoff = new Date(now);
+    cutoff.setDate(cutoff.getDate() - 7);
+
+    const keepRecent = (iso) => {
+      const d = new Date(iso);
+      return !Number.isNaN(d.getTime()) && d >= cutoff;
+    };
+
+    state.daily = state.daily.filter(t => keepRecent(t.createdAt));
+    state.future = state.future.filter(t => keepRecent(t.createdAt));
+    state.completed = state.completed.filter(t => keepRecent(t.completedAt));
+  }
+
+  // --------- filters ----------
+  function matchesSearch(text){
+    const q = norm(searchBox.value);
+    if(!q) return true;
+    return norm(text).includes(q);
+  }
+
+  // --------- editing ----------
+  function beginEdit({ kind, id }){
+    // close any other edit modes
+    document.querySelectorAll(".edit-input.editing").forEach(el => el.classList.remove("editing"));
+    document.querySelectorAll(".edit-actions.editing").forEach(el => el.classList.remove("editing"));
+    document.querySelectorAll(".text.editing").forEach(el => el.classList.remove("editing"));
+
+    const root = document.querySelector(`[data-kind="${kind}"][data-id="${id}"]`);
+    if(!root) return;
+    const textEl = root.querySelector(".text");
+    const inputEl = root.querySelector(".edit-input");
+    const actionsEl = root.querySelector(".edit-actions");
+
+    textEl.classList.add("editing");
+    inputEl.classList.add("editing");
+    actionsEl.classList.add("editing");
+
+    inputEl.value = textEl.textContent;
+    inputEl.focus();
+    inputEl.select();
+  }
+
+  function commitEdit({ kind, id }, newText){
+    const text = (newText ?? "").trim();
+    if(!text){
+      toast("Task text can’t be empty");
+      return;
+    }
+    const list = kind === "daily" ? state.daily : (kind === "future" ? state.future : state.completed);
+    const item = list.find(x => x.id === id);
+    if(!item) return;
+    item.text = text;
+    save(); render();
+    toast("Saved");
+  }
+
+  // --------- due colors ----------
+  function dueColor(dueISO){
+    const due = parseISODateLocal(dueISO);
+    const today = todayLocal();
+    const days = daysBetween(today, due); // due - today
+    const d = clamp(days, -9999, 9999);
+
+    if(d <= 1) return { cls: "red", label: d < 0 ? "Overdue" : "Due ≤ 1 day", days };
+    if(d <= 3) return { cls: "orange", label: "Due ≤ 3 days", days };
+    if(d <= 5) return { cls: "yellow", label: "Due ≤ 5 days", days };
+    return { cls: "green", label: "Due > 5 days", days };
+  }
+
+  // --------- rendering ----------
+  function render(){
+    cleanup();
+    renderDaily();
+    renderCompleted();
+    renderFuture();
+    save();
+  }
+
+  function makeEditableTextRow({ kind, t, metaText }){
+    const wrap = document.createElement("div");
+    wrap.className = "textwrap";
+
+    const text = document.createElement("div");
+    text.className = "text";
+    text.textContent = t.text;
+    text.title = "Click to edit";
+    text.addEventListener("click", () => beginEdit({ kind, id: t.id }));
+
+    const input = document.createElement("input");
+    input.className = "edit-input";
+    input.type = "text";
+    input.maxLength = 200;
+
+    const actions = document.createElement("div");
+    actions.className = "edit-actions";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn primary";
+    saveBtn.textContent = "Save";
+    saveBtn.addEventListener("click", () => commitEdit({ kind, id: t.id }, input.value));
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.addEventListener("click", () => render());
+
+    actions.appendChild(saveBtn);
+    actions.appendChild(cancelBtn);
+
+    input.addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){
+        e.preventDefault();
+        commitEdit({ kind, id: t.id }, input.value);
+      } else if(e.key === "Escape"){
+        e.preventDefault();
+        render();
+      }
+    });
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = metaText;
+
+    wrap.appendChild(text);
+    wrap.appendChild(input);
+    wrap.appendChild(actions);
+    wrap.appendChild(meta);
+
+    return wrap;
+  }
+
+  function renderDaily(){
+    dailyList.innerHTML = "";
+
+    const filtered = state.daily.filter(t => matchesSearch(t.text));
+    if(filtered.length === 0){
+      dailyList.innerHTML = `<div class="empty">${state.daily.length ? "No daily tasks match your search." : "No daily tasks yet."}</div>`;
+      return;
+    }
+
+    for(const t of filtered){
+      const row = document.createElement("div");
+      row.className = "item";
+      row.dataset.kind = "daily";
+      row.dataset.id = t.id;
+
+      const left = document.createElement("div");
+      left.className = "item-left";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "check";
+      checkbox.title = "Mark completed";
+      checkbox.addEventListener("change", () => {
+        state.daily = state.daily.filter(x => x.id !== t.id);
+        state.completed.unshift({ id: t.id, text: t.text, createdAt: t.createdAt, completedAt: new Date().toISOString() });
+        render();
+        toast("Moved to Completed");
+      });
+
+      const metaText = `Added: ${new Date(t.createdAt).toLocaleString()}`;
+      const editable = makeEditableTextRow({ kind: "daily", t, metaText });
+
+      left.appendChild(checkbox);
+      left.appendChild(editable);
+
+      const right = document.createElement("div");
+      right.className = "item-right";
+
+      const del = document.createElement("button");
+      del.className = "iconbtn";
+      del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        state.daily = state.daily.filter(x => x.id !== t.id);
+        render();
+        toast("Deleted");
+      });
+
+      right.appendChild(del);
+
+      row.appendChild(left);
+      row.appendChild(right);
+      dailyList.appendChild(row);
+    }
+  }
+
+  function renderCompleted(){
+    completedList.innerHTML = "";
+
+    const filtered = state.completed.filter(t => matchesSearch(t.text));
+    if(filtered.length === 0){
+      completedList.innerHTML = `<div class="empty">${state.completed.length ? "No completed tasks match your search." : "No completed tasks yet."}</div>`;
+      return;
+    }
+
+    // group by completion date (local)
+    const groups = new Map();
+    for(const t of filtered){
+      const d = new Date(t.completedAt);
+      d.setHours(0,0,0,0);
+      const key = isoDateLocal(d);
+      if(!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
+    }
+
+    const keys = [...groups.keys()].sort((a,b) => (a>b ? -1 : 1));
+
+    for(const k of keys){
+      const section = document.createElement("div");
+      section.className = "section-group";
+
+      const title = document.createElement("div");
+      title.className = "group-title";
+      const nice = parseISODateLocal(k).toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+      title.innerHTML = `<span>${nice}</span><span class="badge">${groups.get(k).length}</span>`;
+      section.appendChild(title);
+
+      for(const t of groups.get(k)){
+        const row = document.createElement("div");
+        row.className = "item";
+        row.dataset.kind = "completed";
+        row.dataset.id = t.id;
+
+        const left = document.createElement("div");
+        left.className = "item-left";
+
+        const faux = document.createElement("div");
+        faux.style.width = "18px";
+        faux.style.height = "18px";
+        faux.style.marginTop = "2px";
+        faux.style.borderRadius = "6px";
+        faux.style.border = "1px solid rgba(255,255,255,.18)";
+        faux.style.background = "rgba(39,209,124,.12)";
+
+        const metaText = `Completed: ${new Date(t.completedAt).toLocaleString()}`;
+        const editable = makeEditableTextRow({ kind: "completed", t, metaText });
+
+        left.appendChild(faux);
+        left.appendChild(editable);
+
+        const right = document.createElement("div");
+        right.className = "item-right";
+
+        const del = document.createElement("button");
+        del.className = "iconbtn";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          state.completed = state.completed.filter(x => x.id !== t.id);
+          render();
+          toast("Deleted");
+        });
+
+        right.appendChild(del);
+
+        row.appendChild(left);
+        row.appendChild(right);
+
+        section.appendChild(row);
+      }
+
+      completedList.appendChild(section);
+    }
+  }
+
+  function renderFuture(){
+    futureList.innerHTML = "";
+
+    let filtered = state.future.filter(t => matchesSearch(t.text));
+
+    if(overdueOnly.checked){
+      const today = todayLocal();
+      filtered = filtered.filter(t => parseISODateLocal(t.dueDate) < today);
+    }
+
+    if(filtered.length === 0){
+      const base = state.future.length ? "No future tasks match your filters." : "No future tasks yet.";
+      futureList.innerHTML = `<div class="empty">${base}</div>`;
+      return;
+    }
+
+    // sort by due date ascending
+    filtered.sort((a,b) => (a.dueDate > b.dueDate ? 1 : -1));
+
+    for(const t of filtered){
+      const row = document.createElement("div");
+      row.className = "item";
+      row.dataset.kind = "future";
+      row.dataset.id = t.id;
+
+      const left = document.createElement("div");
+      left.className = "item-left";
+
+      const faux = document.createElement("div");
+      faux.style.width = "18px";
+      faux.style.height = "18px";
+      faux.style.marginTop = "2px";
+      faux.style.borderRadius = "6px";
+      faux.style.border = "1px solid rgba(255,255,255,.18)";
+      faux.style.background = "rgba(255,255,255,.03)";
+
+      const dueNice = parseISODateLocal(t.dueDate).toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+      const metaText = `Due: ${dueNice}  •  Added: ${new Date(t.createdAt).toLocaleString()}`;
+      const editable = makeEditableTextRow({ kind: "future", t, metaText });
+
+      left.appendChild(faux);
+      left.appendChild(editable);
+
+      const right = document.createElement("div");
+      right.className = "item-right";
+
+      const c = dueColor(t.dueDate);
+      const pill = document.createElement("div");
+      pill.className = `pill ${c.cls}`;
+      pill.textContent = c.label;
+
+      const done = document.createElement("button");
+      done.className = "iconbtn";
+      done.textContent = "Complete";
+      done.title = "Mark completed (moves to Completed list)";
+      done.addEventListener("click", () => {
+        state.future = state.future.filter(x => x.id !== t.id);
+        state.completed.unshift({
+          id: t.id,
+          text: t.text + " (Future)",
+          createdAt: t.createdAt,
+          completedAt: new Date().toISOString()
+        });
+        setTab("daily");
+        render();
+        toast("Moved to Completed");
+      });
+
+      const del = document.createElement("button");
+      del.className = "iconbtn";
+      del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        state.future = state.future.filter(x => x.id !== t.id);
+        render();
+        toast("Deleted");
+      });
+
+      right.appendChild(pill);
+      right.appendChild(done);
+      right.appendChild(del);
+
+      row.appendChild(left);
+      row.appendChild(right);
+
+      futureList.appendChild(row);
+    }
+  }
+
+  // --------- persistence ----------
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch{
+      return null;
+    }
+  }
+
+  // run once
+  cleanup();
+  render();
+})();
+</script>
+</body>
+</html>
